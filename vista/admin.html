@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel de administración · MONFERGRA</title><link rel="stylesheet" href="estilo.css">
+<script defer src="demo.js"></script><script defer src="demo-admin.js"></script><script defer src="admin.js"></script><script defer src="panel.js"></script>
+<a class="saltar" href="#zona">Saltar al contenido</a>
+<header class="cabecera-admin"><div><strong>MONFERGRA</strong><a href="index.html">Vista de visitante</a></div><span id="correo-admin" hidden></span></header>
+<main class="ancho"><h1>Panel de administración</h1><p id="estado" role="status">Comprobando la sesión…</p>
+<button id="reintentar" hidden>Volver a conectar</button>
+<p><a href="?demo=1">Explorar el panel con datos ficticios</a></p><form id="acceso" hidden novalidate>
+<h2>Acceso de administración</h2>
+<label for="usuario">Usuario</label>
+<input id="usuario" name="usuario" autocomplete="username" required aria-describedby="error-usuario">
+<small class="error" id="error-usuario"></small>
+<label for="contrasena">Contraseña</label>
+<input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required aria-describedby="error-contrasena">
+<small class="error" id="error-contrasena"></small>
+<button>Iniciar sesión</button></form>
+<section id="gestion" hidden><button id="salir">Cerrar sesión</button><div class="panel">
+<aside><nav class="lateral" aria-label="Secciones del panel"><ul>
+<li><button type="button" data-panel="inicio">Panel</button></li>
+<li><details open><summary>Presupuestos</summary><ul>
+  <li><button type="button" data-panel="pendientes">Pendientes y citas</button></li>
+  <li><button type="button" data-panel="buscador">Buscador</button></li></ul></details></li>
+<li><details><summary>Mensajes</summary><ul>
+  <li><button type="button" data-panel="chat">Conversaciones</button></li>
+  <li><button type="button" data-panel="contactos">Formulario de contacto</button></li></ul></details></li>
+<li><details><summary>Contenidos</summary><ul>
+  <li><details><summary>Obras</summary><ul>
+    <li><button type="button" data-panel="obras">Obras publicadas y destacados</button></li>
+    <li><button type="button" data-panel="alta">Dar de alta una obra</button></li></ul></details></li>
+  <li><button type="button" data-panel="servicios">Servicios</button></li>
+  <li><button type="button" data-panel="ofertas">Ofertas</button></li></ul></details></li>
+<li><button type="button" data-panel="encuestas">Encuestas</button></li>
+<li><details><summary>Históricos</summary><ul>
+  <li><button type="button" data-panel="historicoPresupuestos">Presupuestos</button></li>
+  <li><button type="button" data-panel="historicoPagos">Pagos</button></li></ul></details></li>
+</ul></nav></aside>
+<div id="zona" tabindex="-1"></div></div></section></main></html>

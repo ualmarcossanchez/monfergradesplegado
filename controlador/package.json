@@ -1,0 +1,29 @@
+{
+  "name": "monfergra-controlador",
+  "version": "0.1.0",
+  "description": "API REST (controlador) de MONFERGRA S.L.",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js",
+    "dev": "node --watch servidor.js",
+    "crear-admin": "node herramientas/crear_admin.js",
+    "sql-migracion": "node herramientas/sql_migracion.js",
+    "sql-hosting": "node herramientas/sql_hosting.js",
+    "probar-correo": "node herramientas/probar_correo.js",
+    "test": "node pruebas/todas.js",
+    "mutaciones": "node pruebas/mutaciones.js"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=22.2"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.24.6"
+  }
+}
