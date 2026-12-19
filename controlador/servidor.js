@@ -196,6 +196,13 @@ async function arrancar() {
     if (PRODUCCION && req.secure) res.set('Strict-Transport-Security', 'max-age=15552000'); // solo por HTTPS
     next();
   });
+  // En producción, quien entra por http:// pasa a https://. Solo si el proxy del hosting dice que la conexión era HTTP:
+  // sin esa cabecera no se redirige, para no dejar la web dando vueltas. Los envíos no se redirigen: se rechazan.
+  if (PRODUCCION && proxy) app.use((req, res, next) => {
+    if (req.get('x-forwarded-proto') !== 'http') return next();
+    if (!['GET', 'HEAD'].includes(req.method)) return fallo(res, 'Entra por https:// para enviar datos.', 403);
+    res.redirect(301, `https://${req.hostname}${req.originalUrl}`);
+  });
   // Las respuestas de la API no se guardan en caché (las imágenes públicas de obras sí)
   app.use('/api', (req, res, next) => {
     if (!req.path.startsWith('/obras/imagenes/')) res.set('Cache-Control', 'no-store');

@@ -1,9 +1,9 @@
 // Validación de las cuentas de cliente: registro, datos personales y cambio de contraseña.
 // La vista pinta cada mensaje junto a su campo (campos = nombres de los campos del formulario).
 const { texto, validarCampos, privacidadAceptada, MENSAJE_PRIVACIDAD, PATRON_TELEFONO, PATRON_CORREO,
-  MENSAJE_CORREO } = require('./comun');
+  MENSAJE_CORREO, PATRON_NOMBRE, FORMATO_NOMBRE, PATRON_DIRECCION, FORMATO_DIRECCION } = require('./comun');
 
-const REGLA_NOMBRE = { obligatorio: true, max: 100, mensaje: 'Escribe tu nombre.' };
+const REGLA_NOMBRE = { obligatorio: true, max: 100, patron: PATRON_NOMBRE, mensaje: 'Escribe tu nombre.', formato: FORMATO_NOMBRE };
 const REGLA_TELEFONO = { obligatorio: false, max: 20, patron: PATRON_TELEFONO,
   mensaje: 'Escribe un teléfono válido, solo números (9 a 15 cifras).' };
 
@@ -35,10 +35,12 @@ function validarRegistro(entrada = {}) {
 function validarDatos(entrada = {}) {
   return validarCampos({
     nombre: REGLA_NOMBRE,
-    persona_contacto: { obligatorio: false, max: 100, mensaje: 'Escribe el nombre de la persona de contacto.' },
+    persona_contacto: { obligatorio: false, max: 100, patron: PATRON_NOMBRE,
+      mensaje: 'Escribe el nombre de la persona de contacto.', formato: FORMATO_NOMBRE },
     telefono: REGLA_TELEFONO,
     nif: { obligatorio: false, max: 15, patron: /^[A-Za-z0-9-]{8,15}$/, mensaje: 'El NIF o CIF no es válido.' },
-    direccion: { obligatorio: false, max: 255, mensaje: 'Escribe la dirección de facturación.' }
+    direccion: { obligatorio: false, max: 255, patron: PATRON_DIRECCION,
+      mensaje: 'Escribe la dirección de facturación.', formato: FORMATO_DIRECCION }
   }, entrada);
 }
 

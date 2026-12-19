@@ -390,3 +390,29 @@ Revisé con Claude los puntos pendientes del 18/12, salvo el despliegue.
 - A 375 px el menú se abre, se cierra con Escape y devuelve el foco al botón. El carrito sigue visible y la página no se desborda.
 
 **Pendiente.** Lector de pantalla real, un móvil físico y decidir si la política en inglés indica que prevalece la versión en español.
+
+## 19 de diciembre de 2026 — Cuenta obligatoria para tramitar el pedido
+
+**Motivo.** Un compañero avisó de que la web dejaba hacer solicitudes sin registrarse. Javi encargó el arreglo y Claude Code lo programó y lo probó.
+
+**Trabajo realizado.**
+- Sin sesión de cliente, el carrito explica que hace falta una cuenta y el botón pasa a ser «Iniciar sesión o crear cuenta». Añadir al carrito sigue sin exigir cuenta.
+- Al entrar o registrarse desde ese botón se vuelve a «Tus datos» con el carrito intacto. El acceso normal sigue llevando a Mi área.
+- Si se escribe `#confirmacion` a mano sin sesión, se vuelve al carrito. Si la sesión se pierde al rellenar la facturación, sale un aviso y se conserva lo escrito.
+- Los textos nuevos están también en inglés. La demostración sin servidor no cambia, porque no tiene cuentas.
+
+**Comprobado por Claude en Edge**, con servidor y base temporales, en español a 1280 px y en inglés a 375 px: aviso del carrito, botón con teclado, registro vacío y correcto, contraseña incorrecta y acceso, pago simulado, sesión perdida y acceso normal. No hubo desbordamientos ni textos sin traducir.
+
+**Pendiente.** Que Juan revise los textos y el botón, que no figuran en la maqueta. Publicar el cambio en la web.
+
+## 19 de diciembre de 2026 — Errores de los formularios al rechazar datos raros
+
+**Motivo.** Javi encargó las medidas de seguridad de la lista de clase y Claude Code las programó y las probó. El servidor rechaza ahora etiquetas HTML y caracteres invisibles, y la vista tiene que mostrarlo junto al campo.
+
+**Trabajo realizado.**
+- El comentario y el nombre de la encuesta no tenían hueco para su error. Ahora lo tienen, como los demás campos.
+- Los seis mensajes nuevos del servidor están también en inglés. El diseño no cambia.
+
+**Comprobado por Claude en Edge**, con servidor y base temporales, en español a 1280 px y en inglés a 375 px: encuesta, contacto, presupuesto, socorrismo y registro. En todos sale el mensaje junto al campo, se conserva lo escrito y, al corregirlo, se envía. No hubo desbordamientos. La consola solo mostró el 404 de `favicon.ico`, porque la web no tiene icono de pestaña.
+
+**Pendiente.** Que Juan revise los textos nuevos. No se probaron en el navegador el chat ni los formularios del panel.

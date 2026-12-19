@@ -22,11 +22,32 @@ const FOTO_SOLICITUD = /^solicitudes\/\d+\/[1-5]-[a-f0-9]{16}\.(jpg|png|webp)$/;
 const ID_VALIDO = /^[a-f0-9]{12}$/;
 const esFotoDeSolicitud = (ruta) => FOTO_SOLICITUD.test(ruta);
 
-// Tipo real por el contenido (no por el nombre ni por lo que diga el navegador)
+// Un JPG de verdad es una cadena de segmentos en la que aparece la cabecera de la imagen (SOF, con su alto y ancho)
+function jpgConImagen(b) {
+  let i = 2;
+  while (i + 4 <= b.length && b[i] === 0xff) {
+    const marca = b[i + 1];
+    if (marca === 0xff) { i += 1; continue; } // relleno
+    const largo = b.readUInt16BE(i + 2);
+    if (largo < 2) return false;
+    if (marca >= 0xc0 && marca <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marca))
+      return i + 9 <= b.length && b.readUInt16BE(i + 7) > 0;
+    if (marca === 0xda || marca === 0xd9) return false; // datos o final sin cabecera
+    i += 2 + largo;
+  }
+  return false;
+}
+// Tipo real por el contenido (no por el nombre ni por lo que diga el navegador). No basta con la firma inicial: tiene
+// que seguirle la cabecera de una imagen con medidas. Así no pasa una página o un programa con esos bytes delante.
 function tipoReal(b) {
-  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
-  if (b.length > 12 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
-  if (b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+  if (b.length <= 12) return null;
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return jpgConImagen(b) ? 'jpg' : null;
+  if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return b.length >= 33 && b.readUInt32BE(8) === 13 && b.toString('latin1', 12, 16) === 'IHDR'
+      && b.readUInt32BE(16) > 0 && b.readUInt32BE(20) > 0 ? 'png' : null;
+  }
+  if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP')
+    return ['VP8 ', 'VP8L', 'VP8X'].includes(b.toString('latin1', 12, 16)) ? 'webp' : null;
   return null;
 }
 

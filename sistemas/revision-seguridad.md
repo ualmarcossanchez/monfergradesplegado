@@ -19,6 +19,24 @@ Responsable: Hiba (sistemas). Primera revisión: 2/12/2026 sobre `5af52a8`. **Ac
 | 11 | Usuario de la base con permisos mínimos (`SELECT, INSERT, UPDATE, DELETE`) | `pruebas/` y despliegue | `npm test` corre el servidor con ese usuario |
 | 12 | Secretos fuera de Git (`.env`) y configuración de producción obligatoria | `.gitignore`, `servidor.js` | `git status` nunca muestra `.env`; sin secreto propio el servidor no arranca en producción |
 
+## Lista de seguridad de clase (19/12/2026)
+
+Añadido por Claude Code por encargo de Javi. Falta que Hiba lo revise.
+
+| Punto de la lista | Ya estaba | Nuevo el 19/12 | Cómo se enseña |
+| --- | --- | --- | --- |
+| Inyecciones SQL | Todo el SQL está en `modelos/` y usa parámetros `?` | `mysql2` 3.27.0, sin los fallos avisados. La conexión fija UTF-8 y rechaza varias sentencias en una consulta (`modelos/conexion.js`) | Entra en el panel con usuario `' OR 1=1 -- `: «Usuario o contraseña incorrectos.» |
+| Protecciones XSS | La vista pinta los datos como texto, nunca como HTML. CSP `default-src 'self'` | Los formularios rechazan etiquetas HTML (`validadores/comun.js`) | Escribe `<script>alert(1)</script>` en la descripción: sale el error junto al campo |
+| Datos raros en los formularios | Obligatorios, longitudes, correo, teléfono y fechas | Se rechazan caracteres invisibles, nombres sin letras, y signos raros o enlaces en nombre, localidad, dirección y horario | Escribe `12345` como nombre |
+| Protección en los archivos | Tipo, tamaño y número de fotos, sin metadatos. PDF solo para su dueño | La foto debe tener cabecera y medidas de imagen, no solo la firma inicial (`almacen/fotos.js`) | Cambia a `.png` la extensión de un `.txt` y súbelo: se rechaza |
+| Protección en el backend | Permisos por rol, frenos de intentos, envíos solo desde la propia web y usuario de la base con permisos mínimos | Tramitar un pedido exige cuenta de cliente | Abre `/api/admin/solicitudes` sin sesión: 401 |
+| Cifrado de contraseñas | bcrypt, coste 10, para clientes y administradores | Sin cambios | `contrasena_hash` en phpMyAdmin empieza por `$2` |
+| HTTPS | HSTS y cookie `Secure` | Con `NODE_ENV=production` y `PROXY=1`, `http://` redirige a `https://` y no se aceptan envíos sin cifrar (`servidor.js`) | Abre la web con `http://`: cambia a `https://` |
+
+### Avisos de Hostinger sobre `mysql2`
+
+El panel mostraba 10 alertas, todas de `mysql2` 3.24.6. Según los avisos publicados por sus autores, la última corrección llegó en la 3.26.5. El proyecto instala ahora la 3.27.0 en los dos `package.json` y `package-lock.json` (la raíz, que usa Hostinger, y `controlador/`). Las alertas siguen hasta que se despliegue y Hostinger repita el análisis. `npm audit` daba 0 avisos también con la versión antigua, así que no basta como comprobación: hay que mirar también el panel.
+
 ## Estado de los puntos de la primera revisión
 
 | # | Hallazgo (2/12) | Estado a 13/12 | Cómo se ha resuelto o qué falta | Responsable |
@@ -53,4 +71,5 @@ Las pruebas del servidor de mi lista están cubiertas por `npm test` (`controlad
 - [x] Seis intentos de acceso fallidos devuelven 429 (cubierto por `npm test`).
 - [x] `.env` ignorado por Git (`git check-ignore`, comprobado el 2/12).
 - [x] `npm test` en mi equipo (13/12, Windows, Node 26.13.1, MariaDB 10.4.32): **463 comprobaciones superadas y 1 fallo**. El fallo es «facturaConDosProcesos», la prueba que arranca un segundo servidor en el puerto 3112 para generar la misma factura desde dos procesos: la conexión se cortó (`TypeError: terminated`). El propio README de las pruebas avisa de que las comprobaciones simultáneas dependen de los tiempos del equipo, y el resto de pruebas de seguridad (401, 403, 409, 429, pago en producción, envíos desde otra web) pasan. Pendiente de revisar con Marcos.
+- [x] 19/12, Claude Code: `npm test`, 723 comprobaciones y 0 fallos con `mysql2` 3.27.0 (MariaDB 10.4, Node 22.24). Incluye ataques a cada punto de la lista de clase. El fallo de `facturaConDosProcesos` quedó corregido ese día.
 - [ ] En el hosting: HTTPS, cookie `Secure`, cabeceras, pago 501 o demostración, copia de seguridad restaurada.

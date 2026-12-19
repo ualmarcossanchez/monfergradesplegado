@@ -1,5 +1,6 @@
 const forms = document.querySelectorAll('form[data-servicio]');
 const requests = [];
+let requiereCuenta = false; // con servidor y sin sesión de cliente (carrito-api.js): hay que entrar antes de tramitar
 const messages = {
   nombre: t('Escribe tu nombre y apellidos.'),
   telefono: t('Escribe un teléfono válido: de 9 a 15 cifras, con espacios y un + inicial si lo necesitas (máximo 20 caracteres).'),
@@ -30,7 +31,11 @@ function validate(field) {
 
 function drawCart() {
   const list = document.querySelector('#lista');
-  document.querySelector('#tramitar').hidden = !requests.length;
+  const tramitar = document.querySelector('#tramitar');
+  tramitar.hidden = !requests.length;
+  tramitar.textContent = requiereCuenta ? t('Iniciar sesión o crear cuenta') : t('Tramitar pedido');
+  tramitar.href = requiereCuenta ? 'cliente.html?volver=pedido' : '#confirmacion';
+  document.querySelector('#aviso-cuenta').hidden = !requiereCuenta || !requests.length;
   list.replaceChildren();
   for (const contador of document.querySelectorAll('#cantidad, #cantidad-movil')) {
     contador.textContent = requests.length;

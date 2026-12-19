@@ -66,6 +66,7 @@ async function pedidoDe(cliente, lineas = [LINEA], factura = FACTURA) {
     const [e, r] = await cliente.pedir('POST', '/carrito', l);
     if (e !== 201) throw new Error(`no se añade la línea: ${e} ${JSON.stringify(r)}`);
   }
+  await a.conCuenta(cliente, consultas);
   const [e, r] = await cliente.pedir('POST', '/pedidos', { condiciones: true, ...factura });
   if (e !== 201) throw new Error(`no se crea el pedido: ${e} ${JSON.stringify(r)}`);
   return r.data;
@@ -271,7 +272,8 @@ async function documentosYCorreo() {
   ok('el administrador la descarga también', await adm.estado('GET', `/admin/pedidos/${pid}/factura`) === 200);
   ok('otro visitante no', await nuevo().estado('GET', `/pedidos/${pid}/factura`) === 404);
   ok('pedido que no existe: 404', await adm.estado('GET', '/admin/pedidos/99999/factura') === 404);
-  ok('un visitante no entra en la ruta del administrador', await v.estado('GET', `/admin/pedidos/${pid}/factura`) === 401);
+  ok('un visitante no entra en la ruta del administrador', await nuevo().estado('GET', `/admin/pedidos/${pid}/factura`) === 401
+    && await v.estado('GET', `/admin/pedidos/${pid}/factura`) === 403);
 
   const archivo = path.join(a.carpetaDeSubidas(), doc.ruta_pdf);
   fs.unlinkSync(archivo);
@@ -365,7 +367,8 @@ async function documentosYCorreo() {
   ok('su documento de cita sigue disponible', await adm.estado('GET', `/admin/solicitudes/${completable.id}/documento`) === 200);
   ok('solicitud que no existe: 404', await adm.estado('PATCH', '/admin/solicitudes/99999/rechazar') === 404
     && await adm.estado('PATCH', '/admin/solicitudes/abc/completar') === 404);
-  ok('solo el administrador cambia estados', await v.estado('PATCH', `/admin/solicitudes/${rechazable.id}/rechazar`) === 401);
+  ok('solo el administrador cambia estados', await nuevo().estado('PATCH', `/admin/solicitudes/${rechazable.id}/rechazar`) === 401
+    && await v.estado('PATCH', `/admin/solicitudes/${rechazable.id}/rechazar`) === 403);
   const p3 = (await pedidoDe(v)).pedido_id;
   const [sola] = (await pendientes(adm)).filter((f) => f.pedido_id === p3);
   await adm.pedir('PATCH', `/admin/solicitudes/${sola.id}/rechazar`);
@@ -748,9 +751,10 @@ async function cuentasDeCliente() {
   ok('el mismo correo no se registra dos veces (sin distinguir mayúsculas)', e === 400 && r.campos.correo.includes('Ya existe'), r);
   ok('con la sesión abierta no se crea otra cuenta', await c.estado('POST', '/auth/registro', { ...REGISTRO, correo: 'otra@ejemplo.es' }) === 409);
 
-  // Los pedidos hechos antes de registrarse pasan a la cuenta
+  // Los pedidos sin cuenta, anteriores al 19/12, pasan a la cuenta al registrarse
   const v = nuevo();
   const guest = await pedidoDe(v, [LINEA], { titular: 'Beto Ríos', domicilio: 'C/ Luna 5', emailfactura: 'beto@ejemplo.es', nif: 'B12345678' });
+  await a.quitarCuenta(v, consultas, guest.pedido_id);
   ok('el pedido sin cuenta guarda su teléfono y no tiene dueño',
     await n('SELECT COUNT(*) FROM pedido WHERE id = ? AND cliente_id IS NULL AND telefono = ?', [guest.pedido_id, LINEA.telefono]) === 1);
   await v.pedir('POST', '/chat/mensajes', { nombre: 'Beto', contenido: 'Hola, ¿venís por Aguadulce?' });
@@ -943,10 +947,11 @@ async function facturacionEnElPedido() {
   const registro = (nombre, correo) => ({ nombre, correo, telefono: '600333444', contrasena: 'clave-segura-1', privacidad: true });
   const pdfDe = async (c, pid) => textoDelPdf((await c.pedir('GET', `/pedidos/${pid}/factura`))[1]);
 
-  // 1. Invitado que pide para una comunidad y después se registra con su propio nombre
+  // 1. Pedido sin cuenta (anterior al 19/12) para una comunidad; después se registra con su propio nombre
   const v = nuevo();
   const dunas = { titular: 'Comunidad Las Dunas', domicilio: 'Av. de las Dunas 4', emailfactura: 'presidente@dunas.es', nif: 'H04111222' };
   const pid = (await pedidoDe(v, [LINEA], dunas)).pedido_id;
+  await a.quitarCuenta(v, consultas, pid);
   let [e, r] = await v.pedir('POST', '/auth/registro', registro('Juana Pérez', 'juana@ejemplo.es'));
   const juana = (await filas('SELECT id FROM cliente WHERE correo = ?', ['juana@ejemplo.es']))[0];
   ok('se registra y el pedido pasa a su cuenta', e === 201 && Boolean(juana)
@@ -1010,7 +1015,7 @@ async function facturacionEnElPedido() {
   ok('registro: guarda cuándo se aceptó la privacidad',
     await reciente('fecha_acepta_privacidad', 'cliente', await n('SELECT id FROM cliente WHERE correo = ?', ['pedro@ejemplo.es'])) === 1);
   ok('pedido: guarda cuándo se aceptaron las condiciones', await reciente('fecha_acepta_condiciones', 'pedido', pidPinos) === 1);
-  const visitante = nuevo();
+  const visitante = await a.conCuenta(nuevo(), consultas);
   for (const linea of [LINEA, SOCORRO]) {
     const [codigo, respuesta] = await visitante.pedir('POST', '/carrito', linea);
     if (codigo !== 201) throw new Error(`no se añade la línea: ${codigo} ${respuesta.error}`);
@@ -1194,9 +1199,9 @@ async function arranqueYConfiguracion() {
   const produccion = { NODE_ENV: 'production', SESION_SECRETO: SECRETO_LARGO, PROXY: '1' };
   const probarPago = async (extra) => {
     const s = await arrancar({ ...produccion, ...extra });
-    const v = nuevo();
+    const v = await a.conCuenta(nuevo(), consultas, { extra: https });
     await v.pedir('POST', '/carrito', LINEA, { extra: https });
-    const sesion = { ...https, Cookie: v.cabeceras.get('set-cookie').split(';')[0] };
+    const sesion = { ...https, Cookie: `connect.sid=${v.cookies.get('connect.sid')}` };
     const [, pedido] = await nuevo().pedir('POST', '/pedidos', FACTURA, { extra: sesion });
     const w = nuevo();
     const [e, r] = await w.pedir('POST', '/pagos', { pedido_id: pedido.data.pedido_id, importe: pedido.data.total }, { extra: sesion });

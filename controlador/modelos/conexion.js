@@ -7,6 +7,8 @@ const pool = mysql.createPool({
   password: process.env.BD_CLAVE,
   database: process.env.BD_NOMBRE,
   dateStrings: true, // fechas como texto 'YYYY-MM-DD HH:mm:ss', sin conversiones de zona horaria
+  charset: 'utf8mb4_unicode_ci', // el escape de los parámetros depende del juego de caracteres: siempre UTF-8
+  multipleStatements: false, // una consulta no puede llevar otra detrás
   waitForConnections: true,
   connectionLimit: 10
 });

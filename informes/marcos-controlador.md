@@ -358,3 +358,26 @@ Marcos decidió añadir a Mis datos el campo «Persona de contacto» del mockup 
 - **Base local de Marcos.** Con su permiso, Claude hizo una copia (`copias_bd/monfergra_antes_18-12.sql`, fuera del repositorio) e importó `modelo/actualizar_18-12.sql` una vez en `monfergra`, sin errores. La columna quedó tras `nombre`, los 2 clientes con `NULL`, los pedidos y las solicitudes sin cambios, y el servidor de desarrollo arranca sin aviso de esquema.
 
 **Queda:** Juan debería revisar la fila de privacidad de la cuenta de cliente. No se ha subido nada: el commit y el push los hace Marcos.
+
+## 19 de diciembre · Los pedidos exigen cuenta de cliente
+
+Javi encargó el arreglo y Claude Code lo programó. Los cambios de la vista están en el diario de Juan. El modelo no cambia.
+
+- **Controlador.** `POST /api/pedidos` responde 401 sin sesión de cliente y 403 al administrador, sin tocar el carrito (`pedidoControlador.js`). Los pedidos anteriores sin cuenta se siguen pudiendo consultar y pagar desde su sesión.
+- **Pruebas.** Las baterías piden ahora con cuenta y hay comprobaciones nuevas de la regla. `npm test`: 712 comprobaciones y 0 fallos en tres pasadas completas seguidas. Mutaciones: solo se pasaron P19a (nueva), I1a, C4a, M15 y M15b, todas cazadas.
+- **PDF a medias con dos procesos.** `facturaConDosProcesos` fallaba a veces con «TypeError: terminated», también antes de este cambio (5 de 16 pasadas). Si un proceso enviaba el PDF mientras otro lo escribía, salía cortado. `almacen/documentos.js` lo escribe ahora en un archivo temporal y le pone su nombre cuando está completo. La prueba hace 30 rondas en vez de 5 y comprueba que el PDF llega entero: con el guardado antiguo falló en 5 de 6 pasadas y con el nuevo, en ninguna de 30.
+
+**Queda:** que Marcos revise los dos cambios y publicar en la web.
+
+## 19 de diciembre · Medidas de seguridad de la lista de clase
+
+Javi encargó las medidas y aportó las alertas de Hostinger. Claude Code las programó, las probó y escribió esta sección. La tabla punto por punto está en `sistemas/revision-seguridad.md`.
+
+- **`mysql2` 3.27.0.** Sustituye a la 3.24.6, causa de las 10 alertas de Hostinger. Se cambió en los dos `package.json` y `package-lock.json`.
+- **Conexión.** Fija UTF-8 y deja explícito que no se admiten varias sentencias por consulta.
+- **Textos.** Los validadores rechazan etiquetas HTML y caracteres invisibles. Nombre, localidad, dirección y horario rechazan además enlaces y signos raros.
+- **Fotos.** Deben tener cabecera y medidas de imagen, no solo la firma inicial.
+- **HTTPS.** En producción y con `PROXY`, las páginas pedidas por `http://` redirigen a `https://` y los envíos responden 403.
+- **Pruebas.** `npm test`: 723 comprobaciones y 0 fallos. Mutaciones: 123 de 123 cazadas, con P19b, P19c y P19d nuevas. La instalación desde la raíz, como en Hostinger, también funciona.
+
+**Queda:** que Marcos lo revise, desplegar, comprobar `/api/salud` y repetir el análisis de Hostinger. No se ha probado con MySQL 8 ni en la web publicada.

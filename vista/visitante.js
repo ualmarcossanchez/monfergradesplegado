@@ -119,7 +119,10 @@ prepararFormulario('facturacion', async (datos, form) => {
     // Lo que el visitante veía en el carrito, solo para avisarle si el importe confirmado es otro.
     const totalCarrito = requests.length && requests.every(r => r.get('importe'))
       ? requests.reduce((suma, r) => suma + Number(r.get('importe')), 0).toFixed(2) : null;
-    const pedido = await recurso('pedidos', 'POST', datos);
+    const pedido = await recurso('pedidos', 'POST', datos).catch(error => {
+      if ([401, 403].includes(error.codigo)) actualizarAccesoCliente(); // la sesión se cerró mientras tanto
+      throw error;
+    });
     // Se guarda ya la referencia: si falla la consulta del detalle, el pedido no se pierde ni se vuelve a crear.
     // Sin «solicitudes», la pasarela pide el desglose al servidor antes de dejar pagar (cargarDesglose).
     guardarPedido({ id: pedido.pedido_id, total: pedido.total, totalCarrito });
@@ -286,12 +289,14 @@ async function recuperarResultado() {
 async function revisarPedido() {
   const servidor = await modoServidor;
   if (servidor && ['#carrito', '#confirmacion'].includes(location.hash)) {
-    await sincronizarCarrito().catch(error => { avisoCarrito.textContent = error.message; });
+    await Promise.all([actualizarAccesoCliente(),
+      sincronizarCarrito().catch(error => { avisoCarrito.textContent = error.message; })]);
   }
   if (servidor && location.hash === '#resultado' && !resultado) await recuperarResultado();
   const ruta = location.hash;
   const pedido = servidor ? leerPedido() : null;
   if (ruta === '#confirmacion' && !requests.length) return location.replace(pedido ? '#pago' : '#carrito');
+  if (ruta === '#confirmacion' && requiereCuenta) return location.replace('#carrito'); // allí se pide la cuenta
   if (ruta === '#pago' && !(servidor ? pedido : requests.length)) return location.replace('#carrito');
   if (ruta === '#resultado' && !resultado) return location.replace('#carrito');
 

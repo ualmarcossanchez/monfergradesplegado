@@ -8,6 +8,16 @@ const texto = (v) => (['string', 'number', 'boolean'].includes(typeof v) ? Strin
 // Entero positivo desde texto o número; null si no lo es
 const entero = (v) => { const n = Number(texto(v)); return Number.isSafeInteger(n) && n > 0 ? n : null; };
 
+// Lo que no es texto normal en ningún campo: caracteres de control (salvo tabulador y saltos de línea), marcas
+// invisibles que cambian el sentido de la escritura y etiquetas HTML. La vista nunca interpreta HTML y el SQL va con
+// parámetros; esto evita además que esos datos lleguen a la base, los PDF y los correos. «3 < 5» sí se admite.
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/;
+const ETIQUETA = /<[/!?]?[a-z-][^>]*>|<\/?(?:script|iframe|img|svg|object|embed|style|link)\b/i;
+function errorDeTexto(valor) {
+  if (CONTROL.test(valor)) return 'El texto lleva caracteres no válidos. Bórralo y escríbelo a mano.';
+  return ETIQUETA.test(valor) ? 'No se admiten etiquetas HTML. Escribe solo texto.' : '';
+}
+
 function validarCampos(reglas, entrada = {}) {
   const datos = {}, errores = {};
   for (const [campo, r] of Object.entries(reglas)) {
@@ -16,7 +26,9 @@ function validarCampos(reglas, entrada = {}) {
     datos[campo] = valor;
     if (recibido !== null && typeof recibido === 'object') { errores[campo] = r.mensaje; continue; }
     if (!valor) { if (r.obligatorio) errores[campo] = r.mensaje; continue; }
+    const raro = errorDeTexto(valor);
     if (valor.length > r.max) errores[campo] = `Máximo ${r.max} caracteres.`;
+    else if (raro && !r.patron) errores[campo] = raro; // los campos con patrón ya explican qué admiten
     else if (r.patron && !r.patron.test(valor)) errores[campo] = r.formato || r.mensaje;
   }
   return { datos, errores };
@@ -50,10 +62,14 @@ const MENSAJE_CORREO = 'Escribe un correo válido, por ejemplo nombre@dominio.es
 // Nombres y direcciones que salen en los documentos y correos que envía MONFERGRA: letras, números y signos
 // normales, sin enlaces. Así un pedido no sirve para mandar publicidad o engaños en nombre de la empresa.
 const ENLACE = /https?:|www\.|[\p{L}\p{N}-]\.(?:com|net|org|es|eu|info|biz|io|xyz|online|site|top|link|click|shop|app|ru|cn)(?![\p{L}\p{N}])/iu;
-const PATRON_NOMBRE = { test: (v) => /^[\p{L}\p{M}\p{N} .,'’·&()ºª/"«»-]+$/u.test(v) && !ENLACE.test(v) };
+const PATRON_NOMBRE = { test: (v) => /\p{L}/u.test(v) && /^[\p{L}\p{M}\p{N} .,'’·&()ºª/"«»-]+$/u.test(v) && !ENLACE.test(v) };
 const FORMATO_NOMBRE = 'Usa solo letras, números y signos como . , - & ( ) /, sin enlaces ni direcciones web.';
 const PATRON_DIRECCION = { test: (v) => /^[\p{L}\p{M}\p{N} .,'’·&()ºª/"«»#-]+$/u.test(v) && !ENLACE.test(v) };
 const FORMATO_DIRECCION = 'Usa solo letras, números y signos como . , - º ª / ( ), sin enlaces ni direcciones web.';
+
+// Horario: lo mismo que una dirección y además «:», «;» y «+» (10:00-14:00; tardes)
+const PATRON_HORARIO = { test: (v) => /^[\p{L}\p{M}\p{N} .,:;+'’·&()ºª/"«»-]+$/u.test(v) && !ENLACE.test(v) };
+const FORMATO_HORARIO = 'Usa solo letras, números y signos como . , : ; - /, sin enlaces ni direcciones web.';
 
 // Reglas de contacto compartidas por todas las solicitudes
 const CONTACTO = {
@@ -62,6 +78,7 @@ const CONTACTO = {
               mensaje: 'Escribe un teléfono válido, solo números (9 a 15 cifras).' },
   correo:   { obligatorio: true, max: 150, patron: PATRON_CORREO, mensaje: MENSAJE_CORREO }
 };
-module.exports = { texto, entero, validarCampos, privacidadAceptada, MENSAJE_PRIVACIDAD, fechaReal, hoy, dentroDeUnAnio, MENSAJE_UN_ANIO,
+module.exports = { texto, entero, errorDeTexto, validarCampos, privacidadAceptada, MENSAJE_PRIVACIDAD, fechaReal, hoy, dentroDeUnAnio, MENSAJE_UN_ANIO,
   PATRON_TELEFONO, PATRON_CORREO, MENSAJE_CORREO, PATRON_NOMBRE, FORMATO_NOMBRE, PATRON_DIRECCION, FORMATO_DIRECCION,
+  PATRON_HORARIO, FORMATO_HORARIO,
   CONTACTO };

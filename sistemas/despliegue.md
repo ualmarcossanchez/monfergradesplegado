@@ -9,6 +9,7 @@ Responsable: Hiba (sistemas). 13/12/2026. Guía para publicar la web en el hosti
 - Node.js 22.2 o posterior (referencia: 26 LTS), con `controlador/` como carpeta raíz y arranque `npm start` (`npm ci` antes).
 - MySQL o MariaDB. Probado en MariaDB 10.4; en MySQL 8 está sin probar.
 - HTTPS con certificado SSL y servidores en la Unión Europea.
+- En MySQL 8, `mysql2` 3.26 o posterior no conecta sin cifrado si el usuario usa `caching_sha2_password`: da `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. Si sale ese error, crea el usuario con `mysql_native_password` o consulta con Marcos. MariaDB no tiene este problema con sus contraseñas habituales.
 - Un solo proceso de Node (sin clúster): los frenos y la numeración de los PDF viven en memoria.
 - Disco persistente para fotos y PDF, o una carpeta fuera del código (`CARPETA_SUBIDAS`).
 
@@ -35,7 +36,7 @@ Responsable: Hiba (sistemas). 13/12/2026. Guía para publicar la web en el hosti
    | `EMPRESA_*` | Nombre, NIF, dirección y teléfono que salen en los PDF |
    | `TZ` | `Europe/Madrid` (valor por defecto) |
 5. **Administrador:** `npm run crear-admin`. Si el hosting no deja abrir una consola, `npm run crear-admin -- --sql` en un equipo local escribe la sentencia SQL con el hash, para pegarla en phpMyAdmin.
-6. **HTTPS:** activar el certificado del panel. HSTS y la cookie `Secure` se activan solos con HTTPS y `PROXY`.
+6. **HTTPS:** activar el certificado del panel. HSTS y la cookie `Secure` se activan solos con HTTPS y `PROXY`. Con `NODE_ENV=production` y `PROXY=1`, la web redirige `http://` a `https://`: activa el certificado antes de abrirla al público.
 7. **Correo:** `npm run probar-correo -- correo@dominio` para comprobar que el correo sale de verdad.
 8. **Copias de seguridad:** activar las del panel y comprobar que incluyen la base y la carpeta de subidas. Hacer una restauración de prueba.
 
@@ -50,6 +51,7 @@ Responsable: Hiba (sistemas). 13/12/2026. Guía para publicar la web en el hosti
 ## 4. Lista después de publicar
 
 - [ ] `https://` con candado; `http://` redirige a `https://`.
+- [ ] Panel de Hostinger, «Dependencias sin parches»: sin alertas de `mysql2` tras un análisis nuevo.
 - [ ] `GET /api/salud` responde `{ ok: true }`.
 - [ ] Cookie `connect.sid` con `Secure`, `HttpOnly` y `SameSite=Lax`.
 - [ ] Cabeceras: `Content-Security-Policy`, `X-Content-Type-Options` y `Strict-Transport-Security`.

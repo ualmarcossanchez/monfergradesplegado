@@ -35,6 +35,8 @@ const siguiente = porId('siguiente');
 const tipoDoc = porId('tipo-documento');
 const obraDoc = porId('obra-documento');
 const secciones = [...panel.querySelectorAll('section')];
+// Se llega así desde el carrito: al entrar o registrarse se vuelve a tramitar el pedido.
+const volverAlPedido = new URLSearchParams(location.search).get('volver') === 'pedido';
 let guardado, misDocumentos = [], visita = 0, sesion = 0;
 
 function nodo(tipo, contenido) {
@@ -492,6 +494,7 @@ async function abrirPanel() {
   try {
     const datos = await api('mi/datos');
     if (actual !== sesion) return;
+    if (volverAlPedido) return location.replace('index.html#confirmacion');
     mostrarPerfil(datos);
     for (const form of [acceso, registro]) limpiar(form);
     verSesion.hidden = true;
@@ -499,7 +502,7 @@ async function abrirPanel() {
     await navegar();
   } catch (error) {
     if (actual !== sesion) return;
-    if (error.codigo === 401) mostrarAcceso();
+    if (error.codigo === 401) mostrarAcceso(volverAlPedido ? t('Inicia sesión o crea una cuenta para tramitar el pedido. Tu carrito se conserva.') : '');
     else falloArea(error);
   }
 }

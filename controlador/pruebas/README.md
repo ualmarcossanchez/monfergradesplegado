@@ -53,15 +53,17 @@ Para pasar solo una parte: `npm test -- api`, `npm test -- cuentas`, `npm test -
 | `cuentas_y_documentos.js` · 16/12 | Total con IVA incluido y dos casos de `/auth/yo` sin correo en la respuesta 401, antes de entrar y después de salir del panel. |
 | `cuentas_y_documentos.js` · 18/12 | `cuentasDeCliente` comprueba la persona de contacto en GET y PUT, el valor inicial nulo, los 100 y 101 caracteres, los objetos inválidos, los espacios exteriores y el borrado. `arranqueYConfiguracion` comprueba que la v1 pide la migración y que las cuentas migradas quedan sin persona de contacto. |
 | `arreglos.js` · 18/12 | `actualizarContacto` comprueba el aviso cuando falta solo la persona de contacto o también las devoluciones, el bloqueo en producción, la posición y el tipo de la columna, la conservación de las cuentas, el rechazo de la segunda importación y el arranque posterior. |
-| `mutaciones.js` | 119 cambios deliberados en una copia temporal, incluidos los de migración, cobro, actividad, correo y restricciones SQL |
+| `api.js` y `hosting.js` · 19/12 | Sin cuenta no se tramita el pedido (401; administrador, 403), no se guarda nada y el carrito se conserva al entrar o registrarse. `conCuenta` y `quitarCuenta` (`arnes.js`) preparan clientes con cuenta y pedidos antiguos sin ella. |
+| `api.js` · 19/12 | `medidasDeSeguridad` prueba intentos de inyección SQL, etiquetas HTML, caracteres invisibles y enlaces en los formularios públicos, que los textos normales siguen entrando, archivos que solo imitan la firma de una foto y el paso de `http://` a `https://` en producción. |
+| `mutaciones.js` | 123 cambios deliberados en una copia temporal, incluidos los de migración, cobro, actividad, correo y restricciones SQL |
 | `todas.js`, `arnes.js`, `consola_falsa.js` | Lanzador y utilidades |
 
 ## Mutaciones
 
-`npm run mutaciones` estropea a propósito, una cada vez, 119 reglas en una copia temporal del proyecto y pasa la parte de las pruebas que debería notarlo. Si una regla estropeada pasa todas las comprobaciones («SOBREVIVE»), a esa regla le falta una prueba, y el guion termina con código 1.
+`npm run mutaciones` estropea a propósito, una cada vez, 123 reglas en una copia temporal del proyecto y pasa la parte de las pruebas que debería notarlo. Si una regla estropeada pasa todas las comprobaciones («SOBREVIVE»), a esa regla le falta una prueba, y el guion termina con código 1.
 
 - Antes pasa las mismas partes sin estropear nada; si eso ya falla, se para.
-- `npm run mutaciones -- --lista` enseña las 119 sin pasar nada, y `npm run mutaciones -- C3a,M4b` pasa solo esas.
+- `npm run mutaciones -- --lista` enseña las 123 sin pasar nada, y `npm run mutaciones -- C3a,M4b` pasa solo esas.
 - S18a a S18f comprueban que se detectan la omisión del contacto en el perfil, la pérdida al guardar, la falta del límite de longitud, la ausencia del requisito al arrancar, un aviso incompleto y la falta del control de segunda importación.
 - El 16/12 se añadieron R1 a R11 para las devoluciones, los plazos, el borrado de archivos, el IVA, la anulación y la limpieza inicial. Con R12 y R13, el 16/12 se cazaron **108 de 108**.
 - En `conservacion`, R12 deja que una solicitud pendiente impida borrar un pedido cancelado por impago y R13 borra `documento.anular` al año en vez de conservarlo seis años.
@@ -69,6 +71,6 @@ Para pasar solo una parte: `npm test -- api`, `npm test -- cuentas`, `npm test -
 - No toca tus archivos: copia `controlador/` (sin `node_modules`, `subidas` ni `.env`), `modelo/` y `vista/` a la carpeta temporal del sistema y la borra al terminar. Los registros de cada pasada quedan en la carpeta `monfergra-mutaciones` de esa carpeta temporal.
 - Usa los puertos 3113 y 3114. Necesita MySQL arrancado y **no se puede pasar a la vez que `npm test`**, porque comparten el usuario de pruebas de la base.
 - El 15/12 se cazaron **95 de 95 mutaciones en 10 min 10 s**.
-- El 18/12 se cazaron **119 de 119 en 12 min 21 s**.
+- El 18/12 se cazaron **119 de 119 en 12 min 21 s**. El 19/12 se añadió P19a (pedir sin cuenta); después, P19b a P19d (textos con HTML, fotos falsas y HTTPS). En la pasada completa se cazaron **123 de 123**.
 
 No cubren las pantallas de `vista/` ni el servidor real (el HTTPS y el proxy se imitan con cabeceras). Tampoco se han probado en MySQL 8 ni en un hosting real: la estructura para hosting solo se ha importado en MariaDB 10.4. No se ha probado el envío con un servidor de correo real: el cifrado se comprobó a mano con un certificado de prueba. Las comprobaciones de envíos simultáneos dependen de los tiempos: que pasen una vez no demuestra que no pueda ocurrir.
