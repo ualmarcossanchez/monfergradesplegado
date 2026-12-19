@@ -1,0 +1,20 @@
+{
+  "name": "monfergra-despliegue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Arranque para Hostinger: publica la raiz del repositorio para que el servidor encuentre ../vista",
+  "engines": {
+    "node": ">=22.2"
+  },
+  "scripts": {
+    "start": "node controlador/servidor.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.24.6"
+  }
+}
