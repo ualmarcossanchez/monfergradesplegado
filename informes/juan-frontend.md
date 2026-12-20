@@ -442,6 +442,11 @@ Revisé con Claude los puntos pendientes del 18/12, salvo el despliegue.
   - **Título (1):** sigue fallando aunque el `<title>` ya está dentro de un `<head>` escrito, así que parece un fallo de la propia herramienta.
 - **W3C:** no se pudo volver a validar de forma automática porque ahora pide una comprobación anti-robots de Cloudflare. El texto `street-address` ya no aparece en la página publicada.
 
+**Segunda pasada por WAVE y vuelta atrás en las casillas.**
+- **WAVE:** 0 errores en las cuatro páginas. En la portada apareció una alerta nueva, «Missing fieldset», en la casilla de privacidad del presupuesto: la causa era el `for` añadido.
+- **Decisión de Marcos:** el `for` no mejoró Skynet (siguió con 2 fallos en formularios), así que se quitó de las 5 casillas de la portada. La etiqueta sigue rodeando la casilla, que es válido y se pulsa igual.
+- **Lo que se queda:** la casilla de registro de `cliente.html` mantiene su `for`, porque WAVE no da ahí ninguna alerta nueva.
+
 **Pendiente.**
 - Que Marcos o Juan vuelvan a pasar a mano el validador del W3C.
 - Que Juan revise los textos alternativos.
