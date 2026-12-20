@@ -404,3 +404,16 @@ Marcos pidió traer los cambios y comprobar la accesibilidad. Claude Code hizo l
 - **Accesibilidad en la web publicada.** Se pasó axe-core 4.14.1 (reglas WCAG 2.0, 2.1 y 2.2 de nivel A y AA), instalado fuera del proyecto. Se revisaron las 16 pantallas de la portada, `cliente.html`, `privacidad.html` y `admin.html`, con los formularios vacíos enviados para ver los errores. Se probó en escritorio (1280 px) y en móvil (375 px), en español e inglés. Resultado: **88 estados, 0 violaciones y 0 comprobaciones incompletas**. El atributo `lang` cambia con el idioma; el panel de administración solo está en español. La evidencia está en `informes/evidencias-accesibilidad/axe-web-publicada-20-12.json`.
 
 **Queda:** pasar WAVE o TAW a la dirección publicada, que ya es posible. No se ha probado con lector de pantalla. Tampoco se ha revisado la accesibilidad interna de los PDF (idioma y etiquetas). Falta llevar a `monfergra-web` los cambios de Javi y estas notas. No se ha hecho la prueba completa de pedido y pago en la web publicada.
+
+## 20 de diciembre (tarde) · Hoja de evaluación y correo real
+
+**Hoja de evaluación.** Claude comparó con el código y la web publicada cada punto marcado en la columna de observaciones de «EVALUACIÓN FINAL TEC WEB 19dic25.xlsx».
+- **Se cumplen:** MVC, filtros con mensajes, operaciones del administrador, más de 5 medidas de seguridad, WAI, responsive, pago del carrito (con pasarela de demostración), multi-idioma, cookies con política de privacidad y AJAX con JSON.
+- **A medias:** el PDF se generaba, pero el correo estaba desactivado en Hostinger (`CORREO_MODO=desactivado`).
+- **Reserva de cita:** no se declara, como dice la hoja; la fecha la fija el administrador al confirmar.
+
+**Correo real.** Marcos eligió su cuenta de la universidad, msg802@inlumine.ual.es (Google), y creó una contraseña de aplicación. Esa contraseña no está escrita en ningún archivo ni en este informe.
+- **Prueba local.** El script `despliegue_hostinger/probar_correo_ual.ps1` (fuera del repositorio) pide la contraseña sin mostrarla y lanza `herramientas/probar_correo.js`. Gmail aceptó el envío por el puerto 587 con STARTTLS y el correo llegó con los dos PDF de ejemplo.
+- **Hostinger.** Claude cambió `CORREO_MODO` a `smtp` y añadió `SMTP_HOST=smtp.gmail.com`, `SMTP_PUERTO=587`, `SMTP_SEGURO=false`, `SMTP_USUARIO`, `CORREO_DE` y `CORREO_DE_NOMBRE=MONFERGRA`. Marcos añadió `SMTP_CLAVE` y aplicó los cambios. El despliegue de las 12:52 terminó bien y `/api/salud` responde 200.
+
+**Queda:** comprobar que Hostinger deja salir hacia smtp.gmail.com, con una compra de demostración en la web publicada que envíe el justificante. Tampoco están puestos `EMPRESA_NIF`, `EMPRESA_DIRECCION`, `EMPRESA_TELEFONO` ni `EMPRESA_CORREO`, así que no salen en los PDF; esos datos los tienen que dar Juan y el cliente. `CORREO_AVISOS` (avisos internos de contactos y pagos) sigue sin poner.
