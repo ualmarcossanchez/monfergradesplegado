@@ -416,4 +416,11 @@ Marcos pidió traer los cambios y comprobar la accesibilidad. Claude Code hizo l
 - **Prueba local.** El script `despliegue_hostinger/probar_correo_ual.ps1` (fuera del repositorio) pide la contraseña sin mostrarla y lanza `herramientas/probar_correo.js`. Gmail aceptó el envío por el puerto 587 con STARTTLS y el correo llegó con los dos PDF de ejemplo.
 - **Hostinger.** Claude cambió `CORREO_MODO` a `smtp` y añadió `SMTP_HOST=smtp.gmail.com`, `SMTP_PUERTO=587`, `SMTP_SEGURO=false`, `SMTP_USUARIO`, `CORREO_DE` y `CORREO_DE_NOMBRE=MONFERGRA`. Marcos añadió `SMTP_CLAVE` y aplicó los cambios. El despliegue de las 12:52 terminó bien y `/api/salud` responde 200.
 
-**Queda:** comprobar que Hostinger deja salir hacia smtp.gmail.com, con una compra de demostración en la web publicada que envíe el justificante. Tampoco están puestos `EMPRESA_NIF`, `EMPRESA_DIRECCION`, `EMPRESA_TELEFONO` ni `EMPRESA_CORREO`, así que no salen en los PDF; esos datos los tienen que dar Juan y el cliente. `CORREO_AVISOS` (avisos internos de contactos y pagos) sigue sin poner.
+- **Prueba real en la web publicada.** Marcos creó una cuenta de cliente de prueba. Claude añadió una solicitud de Obras (50 €), rellenó la facturación con datos inventados y simuló el pago aprobado.
+  - En el primer intento (solicitud nº 6, 13:06) el registro de Hostinger mostró «535 5.7.8 BadCredentials»: la variable se había guardado como `STMP_CLAVE` en lugar de `SMTP_CLAVE`. Marcos le cambió el nombre y se volvió a desplegar a las 13:14.
+  - En el segundo intento (solicitud nº 7, 13:16) no apareció ningún error de correo, así que Gmail aceptó el justificante. La web solo anota los fallos.
+- **Quién recibe correo.** Solo el cliente: el justificante al pagar, y la confirmación o el rechazo cuando el administrador revisa la solicitud. Marcos decidió no poner `CORREO_AVISOS`, así que el equipo no recibe avisos por correo y ve las solicitudes en el panel.
+- **Datos de prueba que quedan en la base real:** la cuenta «Cliente de prueba» y los pedidos de las solicitudes nº 6 y 7. Se pueden borrar después de la presentación.
+- **Posible fallo visto durante la prueba:** la solicitud añadida al carrito antes de iniciar sesión desapareció al entrar, aunque la web dice «Tus solicitudes seguirán en el carrito». Sin revisar.
+
+**Queda:** que alguien confirme que el correo llegó a la bandeja del cliente de prueba. Tampoco están puestos `EMPRESA_NIF`, `EMPRESA_DIRECCION`, `EMPRESA_TELEFONO` ni `EMPRESA_CORREO`, así que no salen en los PDF; esos datos los tienen que dar Juan y el cliente.
