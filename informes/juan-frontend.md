@@ -416,3 +416,24 @@ Revisé con Claude los puntos pendientes del 18/12, salvo el despliegue.
 **Comprobado por Claude en Edge**, con servidor y base temporales, en español a 1280 px y en inglés a 375 px: encuesta, contacto, presupuesto, socorrismo y registro. En todos sale el mensaje junto al campo, se conserva lo escrito y, al corregirlo, se envía. No hubo desbordamientos. La consola solo mostró el 404 de `favicon.ico`, porque la web no tiene icono de pestaña.
 
 **Pendiente.** Que Juan revise los textos nuevos. No se probaron en el navegador el chat ni los formularios del panel.
+
+## 20 de diciembre de 2026 — Validación del W3C y comprobador de Skynet
+
+**Motivo.** Marcos pasó a la web publicada el validador del W3C y el comprobador de accesibilidad de Skynet Technologies. El W3C dio un error real en la portada y otro en Mi área. Skynet dio un 58 % con 9 avisos. Marcos pidió corregirlos y Claude Code hizo los cambios y las pruebas.
+
+**Trabajo realizado.**
+- **Error del W3C.** `autocomplete="street-address"` solo vale en campos de varias líneas. En la dirección de facturación (`index.html`) y en la de Mis datos (`cliente.html`) pasa a `address-line1`. El navegador sigue autocompletando la dirección.
+- **Título de la página.** `index.html` y `admin.html` escriben ahora `<head>` y `<body>`. Antes los omitían, algo que el HTML permite, pero Skynet no encontraba el `<title>`. El contenido y el orden no cambian.
+- **Fotos de los servicios.** Las 5 fotos de obras, piscinas y socorrismo tenían `alt=""` y ahora describen la imagen, con su traducción en `idioma.js`.
+- **Casillas de privacidad y condiciones.** La etiqueta rodeaba la casilla. Ahora además la nombra con `for` en las 5 casillas de `index.html` y en la del registro de `cliente.html`.
+
+**Comprobado por Claude.**
+- **axe-core 4.14.1 en local** (vista en modo demostración, escritorio y móvil, español e inglés, con los errores de formulario a la vista): 80 estados y 0 violaciones.
+- **En Edge:**
+  - el texto alternativo de las fotos sale en español y en inglés;
+  - al pulsar el texto «Acepto la política de privacidad» se marca la casilla;
+  - las cuatro páginas cargan sin errores de JavaScript.
+
+El W3C rechazó el envío directo de los archivos (error 503), así que se validan tras publicarlos (ver abajo).
+
+**Pendiente.** Que Juan revise los textos alternativos. Skynet, en su versión gratuita, no dice qué elemento incumple el contraste 3:1 (1 de 64; axe y WAVE dan 0 errores de contraste) ni qué 2 campos considera sin etiqueta.
