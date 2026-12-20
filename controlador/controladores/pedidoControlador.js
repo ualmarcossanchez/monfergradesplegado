@@ -1,4 +1,4 @@
-// Pedidos con o sin cuenta. Convierte el carrito (sesión) en un pedido guardado en la BD.
+// Pedidos. Crearlos exige una cuenta de cliente; los anteriores al 19/12 pueden no tenerla. Convierte el carrito (sesión) en un pedido guardado en la BD.
 const servicios = require('../modelos/servicioModelo');
 const pedidos = require('../modelos/pedidoModelo');
 const fotos = require('../almacen/fotos');
@@ -63,8 +63,11 @@ async function prepararLineas(lineas) {
 }
 
 // POST /api/pedidos   { titular, domicilio, emailfactura, nif?, condiciones }
-// Los datos de facturación se guardan en el pedido; la ficha de un cliente con cuenta no cambia (C4).
+// Solo clientes con la sesión iniciada. El carrito se llena sin cuenta y se conserva al entrar o registrarse.
+// Los datos de facturación se guardan en el pedido; la ficha del cliente no cambia (C4).
 exports.crear = async (req, res) => {
+  const cliente = clienteDe(req);
+  if (!cliente) return fallo(res, 'Inicia sesión con tu cuenta de cliente o crea una para tramitar el pedido.', req.session.usuario ? 403 : 401);
   if (!(req.session.carrito || []).length) return fallo(res, 'El carrito está vacío', 409);
   const { datos, errores } = validar(req.body);
   if (Object.keys(errores).length) return invalido(res, errores);
@@ -86,7 +89,7 @@ exports.crear = async (req, res) => {
       const resultado = await pedidos.crear({
         factura: { nombre: datos.titular, correo: datos.emailfactura, direccion: datos.domicilio,
                      nif: datos.nif, telefono: lineas[0].telefono },
-        clienteId: clienteDe(req)?.id || null,
+        clienteId: cliente.id,
         condiciones: datos.condiciones,
         lineas: await prepararLineas(lineas)
       });

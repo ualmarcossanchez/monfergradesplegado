@@ -45,8 +45,14 @@ const modoServidor = (async () => {
 async function actualizarAccesoCliente() {
   const enlace = document.querySelector('#enlace-cliente');
   if (!await modoServidor) return;
-  const sesion = await recurso('auth/yo').catch(() => null);
-  enlace.textContent = sesion?.rol === 'cliente' ? t('Mi área') : t('Iniciar sesión');
+  let sesion = null;
+  try { sesion = await recurso('auth/yo'); }
+  catch (error) { if (error.codigo !== 401) return; } // sin respuesta clara no se cambia nada: decide el servidor al confirmar
+  const esCliente = sesion?.rol === 'cliente';
+  enlace.textContent = esCliente ? t('Mi área') : t('Iniciar sesión');
+  if (requiereCuenta === !esCliente) return;
+  requiereCuenta = !esCliente;
+  drawCart();
 }
 actualizarAccesoCliente();
 window.addEventListener('pageshow', event => { if (event.persisted) actualizarAccesoCliente(); });

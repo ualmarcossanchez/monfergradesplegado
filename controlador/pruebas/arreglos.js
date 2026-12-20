@@ -78,6 +78,7 @@ async function pedidoDe(cliente, lineas = [LINEA], factura = FACTURA) {
     const [e, r] = await cliente.pedir('POST', '/carrito', l);
     if (e !== 201) throw new Error(`no se añade la línea: ${e} ${JSON.stringify(r)}`);
   }
+  await a.conCuenta(cliente, consultas);
   const [e, r] = await cliente.pedir('POST', '/pedidos', factura);
   if (e !== 201) throw new Error(`no se crea el pedido: ${e} ${JSON.stringify(r)}`);
   return r.data;
@@ -509,7 +510,7 @@ async function justificanteConservaLoCobrado() {
 async function pedidosYPagos() {
   seccion('Topes de pedidos y pagos, y textos sin enlaces (I1)');
   await arrancar();
-  const v = nuevo();
+  const v = await a.conCuenta(nuevo(), consultas);
   const pedidos = await veces(6, async () => { await v.pedir('POST', '/carrito', LINEA); return v.estado('POST', '/pedidos', FACTURA); });
   ok('pedidos: 5 por sesión y hora', igual(pedidos, [...Array(5).fill(201), 429]), pedidos);
   const w = nuevo();
@@ -517,7 +518,7 @@ async function pedidosYPagos() {
   const pagos = await veces(11, () => w.estado('POST', '/pagos', { pedido_id: pid, importe: total, resultado: 'rechazado' }));
   ok('pagos: 10 intentos por sesión y hora, también los rechazados', igual(pagos, [...Array(10).fill(201), 429]), pagos);
 
-  const x = nuevo(); // en este mismo arranque: con el tope por equipo ya lleno, todo daría 429
+  const x = await a.conCuenta(nuevo(), consultas); // en este mismo arranque: con el tope por equipo ya lleno, todo daría 429
   let [e, r] = await x.pedir('POST', '/carrito', { ...LINEA, nombre: 'Gana dinero en www.estafa.es' });
   ok('el nombre de una solicitud no admite enlaces', e === 400 && /sin enlaces/.test(campos(r).nombre), r);
   await x.pedir('POST', '/carrito', LINEA);
@@ -530,7 +531,7 @@ async function pedidosYPagos() {
   await arrancar();
   const porEquipo = [];
   for (let s = 0; s < 5; s += 1) {
-    const c = nuevo();
+    const c = await a.conCuenta(nuevo(), consultas);
     porEquipo.push(...await veces(s < 4 ? 5 : 1, async () => { await c.pedir('POST', '/carrito', LINEA); return c.estado('POST', '/pedidos', FACTURA); }));
   }
   ok('pedidos: 20 por equipo y hora, aunque cambie de sesión', igual(contar(porEquipo), { 201: 20, 429: 1 }), contar(porEquipo));
@@ -575,12 +576,13 @@ async function privacidadYCondiciones() {
   ok('contacto sin aceptar la privacidad: 400 junto a la casilla', e === 400 && campos(r).privacidad === 'Debes aceptar la política de privacidad.', r);
   ok('con la casilla a false, igual', campos((await nuevo().pedir('POST', '/contacto', { ...CONTACTO, privacidad: false }))[1]).privacidad === 'Debes aceptar la política de privacidad.');
   ok('aceptada, entra', await nuevo().estado('POST', '/contacto', CONTACTO) === 201);
-  const v = nuevo();
+  const v = await a.conCuenta(nuevo(), consultas);
   await v.pedir('POST', '/carrito', LINEA);
   [e, r] = await v.pedir('POST', '/pedidos', { ...FACTURA, condiciones: false });
   ok('pedido con las condiciones sin marcar: 400 junto a la casilla', e === 400 && campos(r).condiciones === 'Debes aceptar las condiciones de la reserva.', r);
   ok('con las condiciones marcadas: 201', await v.estado('POST', '/pedidos', { ...FACTURA, condiciones: true }) === 201);
   const [w] = await conLinea();
+  await a.conCuenta(w, consultas);
   const { condiciones, ...sinCasilla } = FACTURA;
   [e, r] = await w.pedir('POST', '/pedidos', sinCasilla);
   ok('sin el campo condiciones: 400 junto a la casilla',
@@ -682,6 +684,7 @@ async function serviciosAdmin() {
     ok('actividad con administrador, importe anterior y nuevo', igual(registros, [{ administrador_id: 1, detalle: '50.00 → 60.50' }]), registros);
     const [s] = await filas('SELECT importe_base, importe FROM solicitud WHERE pedido_id = ?', [anterior.pedido_id]);
     ok('lo ya pedido conserva ambos importes', s.importe_base === '50.00' && s.importe === '50.00', s);
+    await a.conCuenta(carrito, consultas);
     const [e, pedido] = await carrito.pedir('POST', '/pedidos', FACTURA);
     ok('el carrito abierto toma la reserva nueva al pedir', e === 201 && pedido.data.total === '60.50', pedido);
     for (const valor of [60.5, 999999.99, 60]) {
@@ -791,6 +794,7 @@ async function pedidosSinPagar() {
   const pedidoConFoto = async () => {
     const [c, lid] = await conLinea();
     await conFotos(c, lid, 1);
+    await a.conCuenta(c, consultas);
     const p = (await c.pedir('POST', '/pedidos', FACTURA))[1].data.pedido_id;
     return { c, p, s: await n('SELECT id FROM solicitud WHERE pedido_id = ?', [p]) };
   };
@@ -880,15 +884,20 @@ async function facturaConDosProcesos() {
       const v = nuevo();
       const pid = (await pedidoDe(v)).pedido_id;
       await pagar(v, pid);
-      await filas("DELETE FROM documento WHERE pedido_id = ? AND tipo = 'factura'", [pid]); // que los dos la tengan que emitir
       const w = nuevo();
       w.base = `http://localhost:${a.PUERTO + 1}`;
       w.cookies = new Map(v.cookies); // la misma sesión (está en la base), en el otro proceso
-      const codigos = await Promise.all([v.estado('GET', `/pedidos/${pid}/factura`), w.estado('GET', `/pedidos/${pid}/factura`)]);
-      return { codigos, facturas: await n("SELECT COUNT(*) FROM documento WHERE pedido_id = ? AND tipo = 'factura'", [pid]) };
-    });
-    ok('los dos procesos responden con la factura y solo queda una (5 de 5 veces)',
-      rondas.every((x) => igual(x.codigos, [200, 200]) && x.facturas === 1), rondas);
+      return veces(6, async () => {
+        await filas("DELETE FROM documento WHERE pedido_id = ? AND tipo = 'factura'", [pid]); // que los dos la tengan que emitir
+        const respuestas = await Promise.all([v, w].map((c) => c.pedir('GET', `/pedidos/${pid}/factura`)));
+        return { codigos: respuestas.map(([e]) => e),
+          enteros: respuestas.every(([, pdf]) => Buffer.isBuffer(pdf) && pdf.subarray(-6).toString() === '%%EOF\n'),
+          facturas: await n("SELECT COUNT(*) FROM documento WHERE pedido_id = ? AND tipo = 'factura'", [pid]) };
+      });
+    }).then((x) => x.flat());
+    ok('los dos procesos responden con la factura entera y solo queda una (30 de 30 veces)', rondas.length === 30
+      && rondas.every((x) => igual(x.codigos, [200, 200]) && x.enteros && x.facturas === 1), rondas);
+    ok('no quedan archivos a medio escribir', !a.contenido(path.join(a.carpetaDeSubidas(), 'documentos')).some((f) => f.endsWith('.tmp')));
     ok('sin errores en el registro de ninguno', !uno.texto.includes('Error') && !otro.texto.includes('Error'), uno.texto + otro.texto);
 
     // Las claves del modelo, directamente en la base: una factura por pedido y un presupuesto por solicitud
@@ -937,7 +946,7 @@ async function buscadores() {
   const v = nuevo();
   const pid = (await pedidoDe(v, [{ ...LINEA, nombre: 'Rosa Cobos' }], { ...FACTURA, titular: 'Rosa Cobos' })).pedido_id;
   await pagar(v, pid);
-  await v.pedir('POST', '/chat/mensajes', { nombre: 'Rosa Cobos', contenido: 'Hola' });
+  await nuevo().pedir('POST', '/chat/mensajes', { nombre: 'Rosa Cobos', contenido: 'Hola' });
   const cuantos = async (ruta) => {
     const [e, r] = await adm.pedir('GET', ruta);
     if (e !== 200) return `error ${e}`;
@@ -1111,6 +1120,7 @@ async function conservacion() {
   const adm = await admin();
   const [v, lid] = await conLinea();
   await conFotos(v, lid);
+  await a.conCuenta(v, consultas);
   const pid = (await v.pedir('POST','/pedidos',FACTURA))[1].data.pedido_id;
   const sid = await n('SELECT id FROM solicitud WHERE pedido_id=?',[pid]);
   const ruta = `/admin/solicitudes/${sid}`;

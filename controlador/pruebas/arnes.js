@@ -263,6 +263,25 @@ class Cliente {
   }
 }
 
+// Los pedidos exigen cuenta de cliente. Si el cliente no ha entrado, le crea una cuenta en la base (sin gastar el tope de
+// registros por equipo) y entra con ella; la sesión conserva su carrito. Devuelve el mismo cliente.
+let cuentas = 0;
+async function conCuenta(cliente, consultas, opciones = {}) {
+  if (await cliente.estado('GET', '/auth/yo', undefined, opciones) === 200) return cliente;
+  cuentas += 1;
+  const correo = `cuenta${cuentas}@pruebas.es`, contrasena = 'clave-segura-1';
+  await consultas.query('INSERT INTO cliente (correo, contrasena_hash, nombre, fecha_acepta_privacidad) VALUES (?, ?, ?, NOW())',
+    [correo, bcrypt.hashSync(contrasena, 4), `Cuenta ${cuentas}`]);
+  const [e, r] = await cliente.pedir('POST', '/auth/login', { correo, contrasena }, opciones);
+  if (e !== 200) throw new Error(`no entra ${correo}: ${e} ${r.error}`);
+  return cliente;
+}
+// Deja un pedido y su sesión como los de antes del 19/12, cuando se podía pedir sin cuenta
+async function quitarCuenta(cliente, consultas, pedidoId) {
+  await consultas.query('UPDATE pedido SET cliente_id = NULL WHERE id = ?', [pedidoId]);
+  await consultas.query("UPDATE sesion SET datos = JSON_REMOVE(datos, '$.usuario') WHERE id = ?", [cliente.sesion]);
+}
+
 // ---------- archivos ----------
 function png() {
   const bloque = (tipo, datos) => {
@@ -297,5 +316,5 @@ module.exports = {
   CONTROLADOR, RAIZ, PUERTO, resultado, ok, seccion, igual, contar, dormir, hasta, nombreDeBase, conectar,
   comprobarBaseDeDatos, guion, crearBase, borrarBase, claveDeAdmin, carpetaDeSubidas, borrarSubidas,
   prepararUsuarioDeLaApp, quitarUsuarioDeLaApp, usuarioDeLaApp,
-  entorno, Servidor, Cliente, png, formulario, contenido
+  entorno, Servidor, Cliente, conCuenta, quitarCuenta, png, formulario, contenido
 };

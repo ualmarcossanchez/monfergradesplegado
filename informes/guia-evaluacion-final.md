@@ -38,7 +38,7 @@ La hoja solo valora 5 de las 8 tareas de valor añadido. Se presentan las cinco 
 1. **Inicio.** En la ventana privada sale el aviso de cookies. «Más información» lleva a la tabla de cookies de la política. Después, «Entendido». Las ofertas y las opiniones de la portada llegan por AJAX.
 2. **Filtros.** Piscinas → «Pedir presupuesto» → «Añadir al carrito» con todo vacío: sale un mensaje junto a cada campo. Escribe un correo incompleto y letras en el teléfono: cada campo muestra un mensaje concreto y lo ya escrito se conserva. Completa los datos y añade la solicitud: se ve el importe de la reserva con la oferta aplicada.
 3. **Idioma.** Pulsa «English»: la misma página en inglés, también los errores. Vuelve a «Español».
-4. **Pago.** «Tramitar pedido» → datos de facturación y condiciones → «Confirmar y pagar» → «Simular pago aprobado». El resultado muestra el número de operación. «Descargar justificante» abre el PDF hecho con los datos de la base.
+4. **Pago.** En el carrito, «Iniciar sesión o crear cuenta»: al entrar se vuelve al pedido con el carrito intacto (con la sesión ya iniciada, el botón es «Tramitar pedido») → datos de facturación y condiciones → «Confirmar y pagar» → «Simular pago aprobado». El resultado muestra el número de operación. «Descargar justificante» abre el PDF hecho con los datos de la base.
 5. **Correo.** Enseña el correo del cliente con el justificante adjunto (en la bandeja de entrada o en el `.eml`).
 6. **Tablas.** En phpMyAdmin: `pedido` pagado; `solicitud` con importe base, descuento, importe final y oferta; `pago` aceptado; `documento` con su número `FAC-…`; `actividad` con lo que hace el administrador.
 7. **Panel.** Entra en `admin.html`. El resumen muestra los pendientes y las ventas del mes. En «Pendientes y citas», confirma la solicitud con fecha y hora: se generan el PDF de la cita y el correo al cliente.
@@ -46,7 +46,7 @@ La hoja solo valora 5 de las 8 tareas de valor añadido. Se presentan las cinco 
 9. **Listados con criterios.** En el Buscador y en Históricos (Presupuestos y Pagos): filtra por estado, texto, fechas y servicio y pasa de página. Históricos → Pagos suma los pagos aceptados que cumplen el filtro, de todas las páginas.
 10. **Seguridad.** Enseña los elementos del apartado 4.
 11. **Responsive y teclado.** En las herramientas de desarrollo, a 375 px: menú móvil, contador del carrito visible y tablas del panel que se desplazan dentro de su caja. Recorre un formulario solo con el teclado (Tab, Intro y Escape para cerrar el menú).
-12. **Área de cliente.** «Crear cuenta» y, después, «Mi área» con los pedidos, las solicitudes y los PDF.
+12. **Área de cliente.** «Mi área», con la cuenta usada en el pago, con los pedidos, las solicitudes y los PDF.
 
 ## 4. Seguridad: cinco elementos en dos minutos
 
@@ -55,6 +55,12 @@ La hoja solo valora 5 de las 8 tareas de valor añadido. Se presentan las cinco 
 - **Cabeceras.** En Red, la respuesta de la página lleva `Content-Security-Policy: default-src 'self'…`, `X-Content-Type-Options: nosniff` y `X-Frame-Options: SAMEORIGIN`. La cookie `connect.sid` es `HttpOnly` y `SameSite=Lax`.
 - **Validación en el servidor.** Aunque alguien se salte la vista, el servidor responde 400 con un mensaje por campo (`controlador/validadores/`).
 - **Consultas con parámetros.** Todo el SQL está en `controlador/modelos/` con `?`, sin juntar texto del usuario: no hay inyección SQL.
+
+**La lista de clase, punto por punto** (añadido el 19/12). La tabla completa está en `sistemas/revision-seguridad.md`.
+
+- **XSS.** Escribe `<script>alert(1)</script>` en la descripción de un presupuesto: «No se admiten etiquetas HTML. Escribe solo texto.», junto al campo y sin borrar lo escrito.
+- **Archivos.** Cambia a `.png` la extensión de un `.txt` e intenta subirlo: se rechaza.
+- **HTTPS.** En la web publicada, entra con `http://` y mira cómo pasa a `https://`. En local no se ve, porque solo actúa en producción.
 
 **Opcional: freno de intentos.** El sexto intento de acceso fallido da 429 durante 15 minutos **desde ese equipo**. Si lo enseñas, hazlo al final o el administrador no podrá entrar. Reiniciar el servidor quita el freno. El documento `sistemas/revision-seguridad.md` lista los 12 elementos y dónde está cada uno.
 

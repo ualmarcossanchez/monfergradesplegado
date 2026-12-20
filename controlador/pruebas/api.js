@@ -96,6 +96,16 @@ async function recorridoCompleto() {
   [e, r] = await v.pedir('POST', '/carrito', LINEA);
   ok('quitar una línea', await v.estado('DELETE', `/carrito/${r.data.id}`) === 200);
   ok('quitar una línea que no existe', await v.estado('DELETE', '/carrito/abc') === 404);
+  const pedidosAntes = await n('SELECT COUNT(*) FROM pedido');
+  [e, r] = await v.pedir('POST', '/pedidos', FACTURA);
+  ok('sin cuenta no se tramita el pedido: 401, no se guarda nada y el carrito sigue', e === 401 && r.error.includes('Inicia sesión')
+    && await n('SELECT COUNT(*) FROM pedido') === pedidosAntes && (await v.pedir('GET', '/carrito'))[1].data.total_lineas === 2, r);
+  await adm.pedir('POST', '/carrito', LINEA);
+  ok('el administrador tampoco: 403', await adm.estado('POST', '/pedidos', FACTURA) === 403
+    && await n('SELECT COUNT(*) FROM pedido') === pedidosAntes);
+  await a.conCuenta(v, consultas);
+  [e, r] = await v.pedir('GET', '/carrito');
+  ok('al entrar se conserva el carrito, con sus fotos', r.data.total_lineas === 2 && r.data.lineas.some((l) => l.total_fotos === 2), r);
   [e, r] = await v.pedir('POST', '/pedidos', FACTURA);
   ok('crear pedido', e === 201 && r.data.total_solicitudes === 2, r);
   const pid = r.data.pedido_id;
@@ -145,12 +155,13 @@ async function recorridoCompleto() {
   ok('la obra conserva fecha y editor', await n('SELECT COUNT(*) FROM obra_realizada WHERE id=? AND actualizada_por=1 AND fecha_actualizacion IS NOT NULL', [obra]) === 1);
   ok('borrar obra', await adm.estado('DELETE', `/admin/obras/${obra}`) === 200);
 
+  const curioso = nuevo(); // sin cuenta: el chat no la exige
   ok('chat: mensaje del visitante',
-    await v.estado('POST', '/chat/mensajes', { nombre: 'Pepe', contenido: 'Hola' }) === 201);
+    await curioso.estado('POST', '/chat/mensajes', { nombre: 'Pepe', contenido: 'Hola' }) === 201);
   const chat = (await adm.pedir('GET', '/admin/chats'))[1].data.chats.find((c) => c.nombre === 'Pepe').id;
   ok('chat: leer y responder', await adm.estado('GET', `/admin/chats/${chat}/mensajes`) === 200
     && await adm.estado('POST', `/admin/chats/${chat}/mensajes`, { contenido: 'Hola' }) === 201);
-  ok('chat: el visitante ve la respuesta', (await v.pedir('GET', '/chat/mensajes'))[1].data.mensajes.length === 2);
+  ok('chat: el visitante ve la respuesta', (await curioso.pedir('GET', '/chat/mensajes'))[1].data.mensajes.length === 2);
 
   seccion('Fotos de las solicitudes en el panel');
   const mias = (await adm.pedir('GET', '/admin/solicitudes?estado=pendiente'))[1].data.filter((f) => f.pedido_id === pid);
@@ -258,7 +269,7 @@ async function peticionesMalFormadas() {
 
   // Cada campo de cada ruta con valores disparatados: nunca puede salir un 500
   const raros = [{ toString: 1 }, [], [{ a: 1 }], null, true, 1e308, -1, 'x'.repeat(3000), ''];
-  const visitante = nuevo();
+  const visitante = await a.conCuenta(nuevo(), consultas);
   await visitante.pedir('POST', '/carrito', LINEA);
   const deVisitante = () => visitante, deAdmin = () => adm;
   const destinos = [
@@ -421,7 +432,7 @@ async function pedidosYPagos() {
   const creados = [], respuestas = [];
   let ultimo;
   for (let i = 0; i < 10; i += 1) {
-    const v = nuevo();
+    const v = await a.conCuenta(nuevo(), consultas);
     await v.pedir('POST', '/carrito', LINEA);
     const antes = await n('SELECT COUNT(*) FROM pedido');
     respuestas.push(await aLaVez(3, () => v.estado('POST', '/pedidos', FACTURA)));
@@ -434,7 +445,7 @@ async function pedidosYPagos() {
   let v;
   const cobros = [];
   for (let i = 0; i < 5; i += 1) {
-    v = nuevo();
+    v = await a.conCuenta(nuevo(), consultas);
     await v.pedir('POST', '/carrito', LINEA);
     const { pedido_id: pid, total } = (await v.pedir('POST', '/pedidos', FACTURA))[1].data;
     await aLaVez(3, () => v.estado('POST', '/pagos', { pedido_id: pid, importe: total }));
@@ -443,7 +454,7 @@ async function pedidosYPagos() {
   ok('5 veces 3 pagos a la vez: siempre un solo cobro', igual(cobros, Array(5).fill(1)), cobros);
 
   seccion('Foto pendiente que ha desaparecido');
-  v = nuevo();
+  v = await a.conCuenta(nuevo(), consultas);
   const lid = (await v.pedir('POST', '/carrito', LINEA))[1].data.id;
   await conFoto(v, lid, 2);
   const carpeta = path.join(a.carpetaDeSubidas(), 'pendientes', String(lid));
@@ -506,14 +517,88 @@ async function arranqueYProduccion() {
   ok('arranque limpio: solo dice dónde escucha', igual(lineas, [`MONFERGRA en http://localhost:${a.PUERTO}`]), s.texto);
 
   await arrancar({ NODE_ENV: 'production', SESION_SECRETO: SECRETO_LARGO, PASARELA: 'simulada', PROXY: '1' });
-  const v = nuevo();
   const https = { 'X-Forwarded-Proto': 'https' };
+  const v = await a.conCuenta(nuevo(), consultas, { extra: https });
   await v.pedir('POST', '/carrito', LINEA, { extra: https });
-  const conSesion = { ...https, Cookie: v.cabeceras.get('set-cookie').split(';')[0] };
+  const conSesion = { ...https, Cookie: `connect.sid=${v.cookies.get('connect.sid')}` };
   let [e, r] = await nuevo().pedir('POST', '/pedidos', FACTURA, { extra: conSesion });
   ok('producción: el pedido se crea', e === 201, [e, r]);
   [e, r] = await nuevo().pedir('POST', '/pagos', { pedido_id: r.data.pedido_id, importe: r.data.total }, { extra: conSesion });
   ok('producción con PASARELA=simulada: el pago da 501', e === 501, [e, r]);
+}
+
+async function medidasDeSeguridad() {
+  seccion('Inyección SQL, HTML, datos raros, archivos falsos y HTTPS (19/12)');
+  await arrancar();
+  const adm = await admin();
+  let e, r;
+
+  // Inyección SQL: lo escrito se busca como texto, nunca se ejecuta
+  const ataques = ["' OR '1'='1", "' OR 1=1 -- ", "\\' OR 1=1 -- ", "'; DROP TABLE cliente; -- ", "' UNION SELECT 1,2,3 -- ", '¥\' OR 1=1 -- ', 'ħ OR 1=1 -- '];
+  const accesos = [];
+  for (const x of ataques.slice(0, 4)) accesos.push(await nuevo().estado('POST', '/auth/admin/login', { usuario: x, contrasena: x }));
+  ok('inyección SQL en el acceso: 401', accesos.every((x) => x === 401), accesos);
+  const hallados = [];
+  for (const x of ataques) for (const ruta of ['/admin/solicitudes?q=', '/admin/historicos/pagos?q=', '/admin/historicos/presupuestos?q=']) {
+    [e, r] = await adm.pedir('GET', ruta + encodeURIComponent(x));
+    hallados.push(e === 200 ? (Array.isArray(r.data) ? r.data.length : r.data.total) : `error ${e}`);
+  }
+  ok('inyección SQL en los buscadores: ningún resultado y ningún error', hallados.every((x) => x === 0), hallados);
+  const texto = "Piscina de O'Brien \\ 3 < 5; DROP TABLE cliente -- 😀";
+  [e, r] = await nuevo().pedir('POST', '/carrito', { ...LINEA, descripcion: texto });
+  ok('un texto normal con comillas y signos se guarda tal cual', e === 201 && r.data.descripcion === texto, r);
+
+  // Datos raros: 400 con el mensaje junto a su campo
+  const HTML = '<img src=x onerror=alert(1)>', CONTROL = 'hola\u0000\u0007', GIRO = 'abc\u202Etxt';
+  const registro = { nombre: 'Ana', correo: 'raro@ejemplo.es', contrasena: 'clave-segura-1', privacidad: true };
+  const encuesta = { servicio_id: 2, puntuacion: 5 };
+  const casos = [
+    ['/carrito', LINEA, 'nombre', [HTML, CONTROL, '12345']], ['/carrito', LINEA, 'localidad', [HTML, CONTROL, 'www.estafa.es', '----']],
+    ['/carrito', LINEA, 'descripcion', [HTML, CONTROL, GIRO, '<script>x</script>', '<script src=//x.es']],
+    ['/carrito', SOCORRO, 'direccion_piscina', [HTML, 'https://estafa.example']], ['/carrito', SOCORRO, 'horario', [HTML, '{{7*7}}']],
+    ['/carrito', SOCORRO, 'observaciones', [HTML, GIRO]],
+    ['/contacto', CONTACTO, 'nombre', [HTML, '$$$']], ['/contacto', CONTACTO, 'mensaje', [HTML, CONTROL]],
+    ['/encuestas', encuesta, 'comentario', [HTML, CONTROL]], ['/encuestas', encuesta, 'nombre_mostrado', [HTML, 'www.estafa.es']],
+    ['/auth/registro', registro, 'nombre', [HTML, '123']], ['/chat/mensajes', { nombre: 'Ana', contenido: 'Hola' }, 'nombre', [HTML]],
+    ['/chat/mensajes', { nombre: 'Ana', contenido: 'Hola' }, 'contenido', [HTML, CONTROL]]
+  ];
+  const colados = [];
+  for (const [ruta, base, campo, valores] of casos) for (const valor of valores) {
+    [e, r] = await nuevo().pedir('POST', ruta, { ...base, [campo]: valor });
+    if (e !== 400 || !campos(r)[campo]) colados.push([ruta, campo, valor, e]);
+  }
+  ok('HTML, caracteres de control, enlaces y signos sueltos: 400 junto a su campo en todos los formularios', !colados.length, colados);
+  const normales = [['/carrito', { ...LINEA, nombre: "María José O'Brien-Núñez", localidad: "L'Hospitalet (Roquetas)", descripcion: 'Vaso de 8x4 m, 3 < 5.\nFugas & grietas 😀' }],
+    ['/carrito', { ...SOCORRO, direccion_piscina: 'Avda. del Mar, nº 3, 2ª', horario: 'L-V 10:00-14:00; S 11:00 + tardes' }],
+    ['/contacto', { ...CONTACTO, mensaje: 'Hola:\n¿cuánto cuesta "todo"? (100 % o 50 €)' }], ['/encuestas', { ...encuesta, nombre_mostrado: 'Ana G.', comentario: '¡Genial! <3' }]];
+  const aceptados = [];
+  for (const [ruta, datos] of normales) aceptados.push(await nuevo().estado('POST', ruta, datos));
+  ok('los datos normales siguen entrando (tildes, apóstrofos, saltos de línea, horas, emojis)', aceptados.every((x) => x === 201), aceptados);
+
+  // Archivos: la firma de una foto delante no basta
+  const v = nuevo();
+  const lid = (await v.pedir('POST', '/carrito', LINEA))[1].data.id;
+  const pagina = Buffer.from('<script>alert(1)</script>'.repeat(10));
+  const falsos = [[[0xff, 0xd8, 0xff, 0xe0], 'jpg'], [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'png'], [[...Buffer.from('RIFF\0\0\0\0WEBP')], 'webp']];
+  const rechazos = [];
+  for (const [firma, tipo] of falsos) {
+    const f = new FormData();
+    f.append('fotos', new Blob([Buffer.from(firma), pagina], { type: 'image/' + tipo }), 'foto.' + tipo);
+    rechazos.push(await v.estado('POST', `/carrito/${lid}/fotos`, undefined, { crudo: f }));
+  }
+  ok('una página con la firma de un JPG, PNG o WebP delante no pasa por foto', igual(rechazos, [400, 400, 400]), rechazos);
+  ok('una foto de verdad sí', (await conFoto(v, lid, 1))[0] === 201);
+
+  // HTTPS en producción, detrás del proxy del hosting
+  await arrancar({ NODE_ENV: 'production', SESION_SECRETO: SECRETO_LARGO, PROXY: '1' });
+  const c = nuevo();
+  const por = (proto) => ({ rutaCompleta: true, extra: { 'X-Forwarded-Proto': proto, 'X-Forwarded-Host': 'monfergra.test' } });
+  e = await c.estado('GET', '/cliente.html?volver=pedido', undefined, por('http'));
+  ok('por http:// redirige a la misma página en https://', e === 301
+    && c.cabeceras.get('location') === 'https://monfergra.test/cliente.html?volver=pedido', [e, c.cabeceras.get('location')]);
+  ok('por http:// no acepta envíos: 403', await c.estado('POST', '/api/contacto', CONTACTO, por('http')) === 403);
+  ok('por https:// no redirige', await c.estado('GET', '/', undefined, por('https')) === 200);
+  ok('sin la cabecera del proxy tampoco (no puede entrar en bucle)', await c.estado('GET', '/', undefined, { rutaCompleta: true }) === 200);
 }
 
 module.exports = async function bateriaDeLaApi() {
@@ -523,7 +608,7 @@ module.exports = async function bateriaDeLaApi() {
   try {
     consultas = await a.conectar({ database: BD, multipleStatements: true });
     for (const parte of [recorridoCompleto, cabecerasYCookie, peticionesMalFormadas, bloqueoDeAcceso, frenos,
-      mensajesDeSubida, pedidosYPagos, arranqueYProduccion]) {
+      mensajesDeSubida, pedidosYPagos, medidasDeSeguridad, arranqueYProduccion]) {
       try { await parte(); } catch (e) { ok(`no se ha podido completar «${parte.name}»`, false, e.stack); }
     }
   } finally {

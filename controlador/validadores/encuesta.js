@@ -1,9 +1,9 @@
 // Validación de la encuesta. Campos = columnas de encuesta del DBML.
 // Vista (Juan): nota -> puntuacion, comentario -> comentario.
-const { validarCampos, texto, entero } = require('./comun');
+const { validarCampos, texto, entero, PATRON_NOMBRE, FORMATO_NOMBRE } = require('./comun');
 const REGLAS = {
   comentario:      { obligatorio: false, max: 2000, mensaje: 'Escribe el comentario.' },
-  nombre_mostrado: { obligatorio: false, max: 100, mensaje: 'Escribe tu nombre.' }
+  nombre_mostrado: { obligatorio: false, max: 100, patron: PATRON_NOMBRE, mensaje: 'Escribe tu nombre.', formato: FORMATO_NOMBRE }
 };
 function validar(entrada = {}) {
   const { datos, errores } = validarCampos(REGLAS, entrada);

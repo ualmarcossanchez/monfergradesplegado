@@ -163,6 +163,8 @@ async function servidorEnProduccion() {
   ok('línea de socorrismo', await v.estado('POST', '/carrito', SOCORRO) === 201);
   [e, r] = await v.pedir('POST', '/carrito', LINEA);
   ok('quitar una línea (DELETE)', e === 201 && await v.estado('DELETE', `/carrito/${r.data.id}`) === 200);
+  ok('sin cuenta no se puede pedir', await v.estado('POST', '/pedidos', FACTURA) === 401);
+  ok('se registra con el carrito a medias', await v.estado('POST', '/auth/registro', REGISTRO) === 201);
   [e, r] = await v.pedir('POST', '/pedidos', FACTURA);
   ok('el pedido suma los importes del catálogo', e === 201 && Number(r.data.total) === 150, r);
   const { pedido_id: pedido, total } = r.data;
@@ -219,15 +221,14 @@ async function servidorEnProduccion() {
   ok('encuesta: se guarda y se publica',
     await v.estado('POST', '/encuestas', { servicio_id: idDe('Piscinas'), puntuacion: 5, comentario: 'Bien' }) === 201
     && await adm.estado('PATCH', `/admin/encuestas/${(await adm.pedir('GET', '/admin/encuestas'))[1].data[0].id}`, { publicada: true }) === 200);
-  await v.pedir('POST', '/chat/mensajes', { nombre: 'Pepe', contenido: 'Hola' });
+  await new a.Cliente().pedir('POST', '/chat/mensajes', { nombre: 'Pepe', contenido: 'Hola' });
   const chat = (await adm.pedir('GET', '/admin/chats'))[1].data.chats.find((c) => c.nombre === 'Pepe').id;
   ok('chat: el administrador responde', await adm.estado('POST', `/admin/chats/${chat}/mensajes`, { contenido: 'Hola' }) === 201);
   ok('el histórico de pagos suma lo aceptado', (await adm.pedir('GET', '/admin/historicos/pagos'))[1].data.suma === '220.00');
 
-  // Cliente: lo que hizo como visitante pasa a su cuenta
-  [e, r] = await v.pedir('POST', '/auth/registro', REGISTRO);
+  // Cliente: Mi área
   const suyos = (await v.pedir('GET', '/mi/pedidos'))[1].data?.map((p) => p.id) || [];
-  ok('registro: sus pedidos pasan a la cuenta', e === 201 && suyos.includes(pedido) && suyos.includes(otro), [e, r, suyos]);
+  ok('sus pedidos están en la cuenta', suyos.includes(pedido) && suyos.includes(otro), suyos);
   ok('cambiar la contraseña, salir y volver a entrar',
     await v.estado('PUT', '/mi/contrasena', { actual: REGISTRO.contrasena, nueva: 'otra-clave-2' }) === 200
     && await v.estado('POST', '/auth/logout') === 200
