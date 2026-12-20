@@ -434,6 +434,15 @@ Revisé con Claude los puntos pendientes del 18/12, salvo el despliegue.
   - al pulsar el texto «Acepto la política de privacidad» se marca la casilla;
   - las cuatro páginas cargan sin errores de JavaScript.
 
-El W3C rechazó el envío directo de los archivos (error 503), así que se validan tras publicarlos (ver abajo).
+**Tras publicarlo (commit `3077ab2`).**
+- Hostinger lo desplegó en unos 20 segundos y las cinco direcciones principales responden 200.
+- **Skynet:** pasa de 58 % a 66,33 % y de 9 a 4 fallos. Imágenes: 0 fallos, antes 5.
+  - **Formularios (2):** la versión gratuita no dice qué campos son.
+  - **Contraste (1):** no dice qué elemento es.
+  - **Título (1):** sigue fallando aunque el `<title>` ya está dentro de un `<head>` escrito, así que parece un fallo de la propia herramienta.
+- **W3C:** no se pudo volver a validar de forma automática porque ahora pide una comprobación anti-robots de Cloudflare. El texto `street-address` ya no aparece en la página publicada.
 
-**Pendiente.** Que Juan revise los textos alternativos. Skynet, en su versión gratuita, no dice qué elemento incumple el contraste 3:1 (1 de 64; axe y WAVE dan 0 errores de contraste) ni qué 2 campos considera sin etiqueta.
+**Pendiente.**
+- Que Marcos o Juan vuelvan a pasar a mano el validador del W3C.
+- Que Juan revise los textos alternativos.
+- Los 4 avisos de Skynet sin localizar (axe y WAVE dan 0 errores).
