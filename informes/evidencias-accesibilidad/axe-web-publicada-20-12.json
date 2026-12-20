@@ -1,0 +1,809 @@
+{
+ "fecha": "2026-12-20",
+ "herramienta": "axe-core 4.14.1 con puppeteer-core y Edge sin ventana",
+ "web": "https://efficient-lightgray-chamois-46.hostingersite.com",
+ "reglas": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa"
+ ],
+ "estados": 88,
+ "con_violaciones": 0,
+ "con_incompletas": 0,
+ "detalle": [
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#inicio",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#piscinas",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 22
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#galeria-piscinas",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#presupuesto",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#presupuesto (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#obras",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#galeria-obras",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#solicitud-obras",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#socorrismo",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#solicitud-socorrismo",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#carrito",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#empresa",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#opiniones",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#contacto",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#confirmacion",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#pago",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/index.html#resultado",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/cliente.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/cliente.html (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/privacidad.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 28
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/admin.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "escritorio",
+   "pagina": "/admin.html (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#inicio",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#piscinas",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 22
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#galeria-piscinas",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#presupuesto",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#presupuesto (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#obras",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#galeria-obras",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#solicitud-obras",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#socorrismo",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#solicitud-socorrismo",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#carrito",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#empresa",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#opiniones",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#contacto",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#confirmacion",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#pago",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/index.html#resultado",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/cliente.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/cliente.html (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/privacidad.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 29
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/admin.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "es",
+   "vista": "movil",
+   "pagina": "/admin.html (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#inicio",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#piscinas",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 22
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#galeria-piscinas",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#presupuesto",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#presupuesto (errores)",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#obras",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#galeria-obras",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#solicitud-obras",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#socorrismo",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#solicitud-socorrismo",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#carrito",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#empresa",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#opiniones",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#contacto",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#confirmacion",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#pago",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/index.html#resultado",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/cliente.html",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/cliente.html (errores)",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/privacidad.html",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 28
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/admin.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "escritorio",
+   "pagina": "/admin.html (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#inicio",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#piscinas",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 22
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#galeria-piscinas",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#presupuesto",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#presupuesto (errores)",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#obras",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#galeria-obras",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#solicitud-obras",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#socorrismo",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#solicitud-socorrismo",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#carrito",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#empresa",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#opiniones",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#contacto",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 25
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#confirmacion",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#pago",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/index.html#resultado",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/cliente.html",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/cliente.html (errores)",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 24
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/privacidad.html",
+   "lang": "en",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 29
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/admin.html",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  },
+  {
+   "idioma": "en",
+   "vista": "movil",
+   "pagina": "/admin.html (errores)",
+   "lang": "es",
+   "violaciones": 0,
+   "incompletas": 0,
+   "reglas_pasadas": 23
+  }
+ ]
+}

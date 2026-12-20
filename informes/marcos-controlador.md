@@ -381,3 +381,26 @@ Javi encargó las medidas y aportó las alertas de Hostinger. Claude Code las pr
 - **Pruebas.** `npm test`: 723 comprobaciones y 0 fallos. Mutaciones: 123 de 123 cazadas, con P19b, P19c y P19d nuevas. La instalación desde la raíz, como en Hostinger, también funciona.
 
 **Queda:** que Marcos lo revise, desplegar, comprobar `/api/salud` y repetir el análisis de Hostinger. No se ha probado con MySQL 8 ni en la web publicada.
+
+## 19 de diciembre · Web publicada en Hostinger
+
+Marcos eligió y pagó el hosting (plan Node.js de Hostinger, un mes, reembolsable dentro de 30 días) y subió los archivos a GitHub. Claude Code preparó los archivos, guio cada paso en el panel y comprobó el resultado.
+
+- **Dirección.** https://efficient-lightgray-chamois-46.hostingersite.com. Es la dirección provisional de Hostinger: no se compró dominio.
+- **Repositorio que se publica.** Hostinger solo importa repositorios propios, así que Marcos creó `ualmarcossanchez/monfergradesplegado`, una copia exacta de `ualjvg926/monfergra-web`. Cada push a su rama main se publica solo.
+- **Arranque desde la raíz.** Con la carpeta raíz en `controlador`, Hostinger no copiaba `vista/` y la portada daba «Cannot GET /». Se añadieron en la raíz un `package.json` y un `package-lock.json` que instalan las mismas dependencias y arrancan `node controlador/servidor.js`. En Hostinger, la carpeta raíz es «/» y el archivo de entrada, `controlador/servidor.js`, con Node 22.
+- **Base de datos.** Se importaron `modelo/monfergra_hosting.sql` y los servicios de `controlador/bd/servicios_produccion.sql` con importes de prueba de 50 € (los reales los decide Juan). El administrador se creó con `npm run crear-admin -- --sql`. Su contraseña no está en el repositorio.
+- **Variables.** Están en el panel de Hostinger, no en un `.env`: `NODE_ENV=production`, datos de la base, `SESION_SECRETO` aleatorio de 64 caracteres, `PROXY=1`, `PASARELA_DEMO=si` (pago de demostración), `TZ=Europe/Madrid`, `CORREO_MODO=desactivado` y `EMPRESA_NOMBRE`.
+- **Comprobaciones reales.** Las cuatro páginas y `/api/salud` responden 200, `/api/servicios` da los 3 servicios, `/api/mi/datos` da 401 sin sesión y un inicio de sesión de administrador falso da 401. `http://` redirige a `https://` y están las cabeceras de seguridad (CSP, HSTS, nosniff, X-Frame-Options y Referrer-Policy). La consola del navegador no muestra errores. phpMyAdmin muestra 21 tablas. Marcos entró al panel de administración y vio la web en el ordenador y en el móvil.
+
+## 20 de diciembre · Cambios de Javi, carpeta de subidas y accesibilidad
+
+Marcos pidió traer los cambios y comprobar la accesibilidad. Claude Code hizo los pasos y las pruebas.
+
+- **Sincronización.** `monfergra-web` no tenía commits nuevos desde `3881073`. Javi había subido sus cambios del 19/12 directamente a `monfergradesplegado` (PR n.º 1, commit `793abd9`), y Hostinger los publicó solo, sin errores y con «found 0 vulnerabilities» en la instalación. **Esos cambios no están todavía en `monfergra-web`.**
+- **Carpeta de subidas fija.** Hostinger crea una carpeta nueva en `hbuilds/versions/` en cada despliegue, así que las fotos y los PDF se perdían al publicar. Se creó `subidas_monfergra` junto a `hbuilds` (fuera del código) y se añadió `CARPETA_SUBIDAS` con su ruta absoluta en las variables de Hostinger. Después se usó «Guardar y reimplementar».
+- **Prueba de la carpeta.** Se añadió al carrito una solicitud de Piscinas con datos inventados y se subió una imagen de prueba (201). La foto apareció en `subidas_monfergra/pendientes/`. Al quitar la solicitud, la carpeta volvió a quedar vacía.
+- **Web tras el despliegue.** Las páginas y `/api/salud` responden 200 y `/api/mi/datos` responde 401. `POST /api/pedidos` sin cuenta da 401 (la regla nueva de Javi), y `http://` responde 301 a `https://`.
+- **Accesibilidad en la web publicada.** Se pasó axe-core 4.14.1 (reglas WCAG 2.0, 2.1 y 2.2 de nivel A y AA), instalado fuera del proyecto. Se revisaron las 16 pantallas de la portada, `cliente.html`, `privacidad.html` y `admin.html`, con los formularios vacíos enviados para ver los errores. Se probó en escritorio (1280 px) y en móvil (375 px), en español e inglés. Resultado: **88 estados, 0 violaciones y 0 comprobaciones incompletas**. El atributo `lang` cambia con el idioma; el panel de administración solo está en español. La evidencia está en `informes/evidencias-accesibilidad/axe-web-publicada-20-12.json`.
+
+**Queda:** pasar WAVE o TAW a la dirección publicada, que ya es posible. No se ha probado con lector de pantalla. Tampoco se ha revisado la accesibilidad interna de los PDF (idioma y etiquetas). Falta llevar a `monfergra-web` los cambios de Javi y estas notas. No se ha hecho la prueba completa de pedido y pago en la web publicada.
